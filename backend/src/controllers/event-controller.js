@@ -32,11 +32,49 @@ function handleWriteError(err, res, next) {
 
 export async function getEvents(req, res, next) {
   try {
-    const filter = req.query.category
-      ? { category: req.query.category }
-      : {};
+    const { category, search } = req.query;
+    const filter = {};
+
+    if (
+      (category !== undefined && typeof category !== "string") ||
+      (search !== undefined && typeof search !== "string")
+    ) {
+      return res.status(400).json({
+        error: {
+          message: "category and search must be strings",
+        },
+      });
+    }
+
+    if (category) {
+      filter.category = category;
+    }
+
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      filter.title = {
+        $regex: escaped,
+        $options: "i",
+      };
+    }
 
     const events = await Event.find(filter).sort({ date: 1 });
+
+    res.json(events);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getUpcomingEvents(req, res, next) {
+  try {
+    const events = await Event.find({
+      date: { $gte: todayStart() },
+    }).sort({
+      date: 1,
+      time: 1,
+    });
 
     res.json(events);
   } catch (err) {
@@ -130,6 +168,7 @@ export async function updateEvent(req, res, next) {
     handleWriteError(err, res, next);
   }
 }
+
 export async function deleteEvent(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
