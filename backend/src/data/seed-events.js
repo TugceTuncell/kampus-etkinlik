@@ -3,7 +3,7 @@ export const seedEvents = [
     title: "İklim Değişiklikleri",
     category: "Seminer",
     capacity: 120,
-    date: "2026-10-12",
+    date: "12-10-2026",
     time: "14:00",
     location: "SDÜ Konferans Salonu",
     description:
@@ -13,7 +13,7 @@ export const seedEvents = [
     title: "El İşi Örgü Atölyesi",
     category: "Atölye",
     capacity: 30,
-    date: "2026-10-20",
+    date: "20-10-2026",
     time: "13:00",
     location: "Halk Eğitim Merkezi Atölyesi",
     description:
@@ -23,7 +23,7 @@ export const seedEvents = [
     title: "Şekerleme ve Çikolata Yapım Atölyesi",
     category: "Atölye",
     capacity: 200,
-    date: "2026-10-25",
+    date: "01-12-2026",
     time: "15:30",
     location: "Gastronomi Uygulama Atölyesi",
     description:
@@ -33,7 +33,7 @@ export const seedEvents = [
     title: "Resim ve Grafik Tasarım Atölyesi",
     category: "Atölye",
     capacity: 40,
-    date: "2026-11-05",
+    date: "05-12-2026",
     time: "10:00",
     location: "Görsel Sanatlar Fakültesi Atölyesi",
     description:
@@ -43,7 +43,7 @@ export const seedEvents = [
     title: "Şiir Okuma Yarışması",
     category: "Yarışma",
     capacity: 350,
-    date: "2026-11-15",
+    date: "15-12-2026",
     time: "09:30",
     location: "Kampüs Konferans Salonu",
     description:
@@ -53,7 +53,7 @@ export const seedEvents = [
     title: "Sınav Kaygısı İle Başa Çıkma Semineri",
     category: "Seminer",
     capacity: 25,
-    date: "2026-11-22",
+    date: "17-12-2026",
     time: "14:00",
     location: "Muğla Merkez Konferans Salonu",
     description:
