@@ -1,61 +1,140 @@
-# Kampüs Etkinlikleri API — Sprint 7
+# Kampüs Etkinlikleri API — Sprint 9
 
 Tuğçe Tuncel · 2311012063
 
-Express API, kampüs etkinliklerini JSON olarak sunar. Uygulama, route, controller ve başlangıç verisi ayrı dosyalardadır.
+Express ve Mongoose ile MongoDB üzerinde etkinlik listeleme,
+oluşturma, güncelleme, silme, arama ve yaklaşan etkinlikleri listeleme.
 
 ## Kurulum
 
-Komutları depo kökünden başlayarak çalıştırın.
+Komutları backend klasöründe çalıştırın:
 
 ```powershell
-cd backend
-npm install
-Copy-Item .env.example .env
-npm run dev
+npm.cmd install
 ```
 
-`.env` dosyası zaten varsa kopyalama adımını atlayın. PowerShell npm betiğini engellerse `npm.cmd install` ve `npm.cmd run dev` kullanın. macOS ve Linux'ta kopyalama komutu `cp .env.example .env` olur.
+.env dosyası yoksa .env.example dosyasını .env adıyla kopyalayın.
+MONGODB_URI alanına kendi MongoDB bağlantınızı yazın.
+Gerçek bağlantı adresini GitHub'a eklemeyin.
 
-Varsayılan adres **http://localhost:3000**. Portu `backend/.env` dosyasındaki `PORT=3000` satırı belirler. `npm run dev` dosyalar değişince sunucuyu yeniden başlatır. `npm start` sunucuyu dosya değişikliklerini izlemeden çalıştırır.
+## Başlangıç verisi ve sunucu
+
+```powershell
+npm.cmd run seed
+npm.cmd run dev
+```
+
+Seed komutu mevcut etkinlikleri silerek altı başlangıç kaydını yükler.
+Başlangıç verisinde iki geçmiş, dört Aralık 2026 tarihli etkinlik vardır.
+
+Varsayılan sunucu adresi: http://localhost:3000
 
 ## REST sözleşmesi
 
-| Yöntem | Adres | Amaç | Başarılı | Hata | Durum |
-|---|---|---|---|---|---|
-| GET | `/health` | Sunucu durumu, zaman ve öğrenci numarası | 200 | — | Sprint 7 |
-| GET | `/events` | Etkinlikleri listele | 200 | — | Sprint 7 |
-| GET | `/events/:id` | Tek etkinliği getir | 200 | 404 | Sprint 7 |
-| POST | `/events` | Yeni etkinlik oluştur | 201 | 400 | Sprint 7 |
-| PATCH | `/events/:id` | Etkinliği güncelle | 200 | 400, 404 | Sprint 9'da eklenecek |
-| DELETE | `/events/:id` | Etkinliği sil | 204 | 404 | Sprint 9'da eklenecek |
+| Metot | Endpoint | Başarılı | Hata | Durum |
+|---|---|---|---|---|
+| GET | /health | 200 | — | Çalışıyor |
+| GET | /events?search=&category= | 200 | 400: geçersiz sorgu türü | Çalışıyor |
+| GET | /events/upcoming | 200 | — | Çalışıyor |
+| GET | /events/:id | 200 | 404 | Çalışıyor |
+| POST | /events | 201 | 400 | Çalışıyor |
+| PATCH | /events/:id | 200, güncel kayıt | 400, 404 | Çalışıyor |
+| DELETE | /events/:id | 204, boş gövde | 404 | Çalışıyor |
 
-Listeyi kategoriye göre süzmek için `GET /events?category=Atölye` kullanılır. `POST` isteği `Content-Type: application/json` ile gönderilir. `title`, `category` ve `date` zorunludur. `capacity` gönderilmezse 0, `time`, `location` ve `description` gönderilmezse boş metin kullanılır.
+Geçersiz veya bulunamayan kimlikler detay, PATCH ve DELETE
+işlemlerinde 404 döndürür.
 
-### Yeni etkinlik örneği
+Hata biçimi:
 
 ```json
 {
-  "title": "Git Atölyesi",
-  "category": "Atölye",
-  "date": "2026-12-01",
-  "capacity": 30,
-  "time": "14:00",
-  "location": "Bilgisayar Laboratuvarı 1",
-  "description": "Git ve GitHub ile ilk adımlar."
+  "error": {
+    "message": "Event not found"
+  }
 }
 ```
 
-### Bulunamayan etkinlik yanıtı (404)
+## Tarih biçimi
+
+Etkinlik tarihleri API'de GG-AA-YYYY biçimindedir.
+
+Örnek: 20-12-2026
+
+MongoDB'de date alanı gerçek Date türündedir.
+Geçersiz biçimler ve 31-02-2026 gibi tarihler 400 döndürür.
+createdAt ve updatedAt zaman damgaları ISO biçiminde kalır.
+
+## PATCH
+
+Yalnızca gönderilen alanlar güncellenir.
 
 ```json
-{ "error": { "message": "Event not found" } }
+{
+  "capacity": 55
+}
 ```
 
-## Postman
+returnDocument: "after" güncellenmiş kaydı döndürür.
+runValidators: true model doğrulamalarını çalıştırır.
 
-`backend/requests/kampus-api.json` dosyasını Postman'da **Import** ile açın. Sunucuyu yeniden başlatıp **Kampüs API** koleksiyonundaki altı isteği sırasıyla çalıştırın.
+Boş body, geçersiz alan değerleri ve _id, createdAt,
+updatedAt, __v alanlarını değiştirme girişimleri 400 döndürür.
 
-Varsayılan adres `http://localhost:3000`. Beklenen durum kodları sırasıyla **200, 200, 200, 404, 201, 400**. Başarılı `POST` isteğinden sonra `GET /events` yedi kayıt döndürür.
+## Arama ve kategori
 
-Etkinlikler bellekte tutulur. Sunucu yeniden başlatılınca başlangıçtaki altı etkinlik geri gelir.
+/events?search=atölye
+
+Başlıkta büyük/küçük harf duyarsız arama yapar.
+Regex özel karakterleri metin olarak aranır.
+
+/events?category=Atölye
+
+Kategoriye göre filtreler.
+
+/events?search=atölye&category=Atölye
+
+Arama ve kategori filtresini birlikte uygular.
+
+## Yaklaşan etkinlikler
+
+/events/upcoming
+
+UTC'ye göre bugün ve sonrasındaki etkinlikleri getirir.
+Önce tarihe, aynı tarihte saate göre artan sıralama yapar.
+/upcoming route'u /:id route'undan önce tanımlıdır.
+
+## Postman ve Newman
+
+Hocanın koleksiyonu:
+
+https://webdersi.vercel.app/test.json
+
+Postman'da bu adresi Import ile içeri aktarın.
+Run collection ile bütün istekleri sırayla çalıştırın.
+
+Beklenen: 18 istek, 45 test, 0 başarısızlık.
+
+Koleksiyonu backend/requests/kampus-api.json olarak dışarı aktarın.
+Runner sonuçlarını backend/requests/run-results.json olarak kaydedin.
+
+Sunucu açıkken ayrı terminalde:
+
+```powershell
+newman.cmd run https://webdersi.vercel.app/test.json
+```
+
+Koleksiyon oluşturduğu deneme kaydını PATCH ile günceller ve
+DELETE ile siler. Başlangıç kayıtlarını silmez.
+
+## Teslim
+
+Her uygulama adımı ayrı commit ile kaydedilir.
+Kod ve test sonuçları GitHub'a push edilir.
+Bu hafta ders sitesine ayrıca teslim yapılmaz.
+
+.env, node_modules ve gerçek Atlas bağlantısı GitHub'da bulunmamalıdır.
+.env.example güvenli örnek olarak kalır.
+
+Derse katılım gerekir. Masada backend açıkken hocanın
+koleksiyonuyla Newman çalıştırılır.
+Push edilen kod ile bilgisayarda çalışan kod aynı olmalıdır.
