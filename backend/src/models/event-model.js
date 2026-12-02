@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 import { formatDate, parseDate } from "../utils/date.js";
 
@@ -46,6 +47,12 @@ const eventSchema = new mongoose.Schema(
       trim: true,
       maxlength: 500,
       default: "",
+    },
+
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
   },
   {

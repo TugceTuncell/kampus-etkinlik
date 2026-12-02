@@ -1,8 +1,15 @@
+
 import mongoose from "mongoose";
 import { Event } from "../models/event-model.js";
 import { todayStart } from "../utils/date.js";
 
-const PROTECTED_FIELDS = ["_id", "createdAt", "updatedAt", "__v"];
+const PROTECTED_FIELDS = [
+  "_id",
+  "createdAt",
+  "updatedAt",
+  "__v",
+  "owner",
+];
 
 const EDITABLE_FIELDS = [
   "title",
@@ -17,6 +24,12 @@ const EDITABLE_FIELDS = [
 function notFound(res) {
   return res.status(404).json({
     error: { message: "Event not found" },
+  });
+}
+
+function forbidden(res) {
+  return res.status(403).json({
+    error: { message: "You do not own this event" },
   });
 }
 
@@ -102,7 +115,10 @@ export async function getEventById(req, res, next) {
 
 export async function createEvent(req, res, next) {
   try {
-    const event = await Event.create(req.body ?? {});
+    const event = await Event.create({
+      ...(req.body ?? {}),
+      owner: req.user.id,
+    });
 
     res.status(201).json(event);
   } catch (err) {
@@ -114,6 +130,16 @@ export async function updateEvent(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return notFound(res);
+    }
+
+    const event = await Event.findById(req.params.id);
+
+    if (!event) {
+      return notFound(res);
+    }
+
+    if (event.owner?.toString() !== req.user.id.toString()) {
+      return forbidden(res);
     }
 
     const body = req.body ?? {};
@@ -150,7 +176,7 @@ export async function updateEvent(req, res, next) {
       });
     }
 
-    const event = await Event.findByIdAndUpdate(
+    const updatedEvent = await Event.findByIdAndUpdate(
       req.params.id,
       body,
       {
@@ -159,11 +185,11 @@ export async function updateEvent(req, res, next) {
       }
     );
 
-    if (!event) {
+    if (!updatedEvent) {
       return notFound(res);
     }
 
-    res.json(event);
+    res.status(200).json(updatedEvent);
   } catch (err) {
     handleWriteError(err, res, next);
   }
@@ -175,13 +201,19 @@ export async function deleteEvent(req, res, next) {
       return notFound(res);
     }
 
-    const event = await Event.findByIdAndDelete(req.params.id);
+    const event = await Event.findById(req.params.id);
 
     if (!event) {
       return notFound(res);
     }
 
-    res.status(204).end();
+    if (event.owner?.toString() !== req.user.id.toString()) {
+      return forbidden(res);
+    }
+
+    await Event.findByIdAndDelete(req.params.id);
+
+    return res.status(204).end();
   } catch (err) {
     next(err);
   }
