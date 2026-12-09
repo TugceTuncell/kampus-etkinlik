@@ -6,12 +6,13 @@ interface EventListProps {
   emptyText?: string;
 }
 
-function EventList({ events, emptyText = "Etkinlik bulunamadı." }: EventListProps) {
+function EventList({ events, emptyText = "Henüz etkinlik yok." }: EventListProps) {
   if (events.length === 0) return <p className="sonuc-sayisi">{emptyText}</p>;
   return (
     <section className="etkinlik-listesi">
-      {events.map((event) => <EventCard key={event.id} event={event} />)}
+      {events.map((event) => <EventCard key={event._id} event={event} />)}
     </section>
   );
 }
+
 export default EventList;

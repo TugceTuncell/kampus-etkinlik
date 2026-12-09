@@ -72,6 +72,44 @@ textarea { resize: vertical; }
   .tablo tr { display: block; border: 1px solid #ddd; border-radius: var(--kose); margin-bottom: 15px; background: white; }
   .tablo td { display: block; border-bottom: none; }
   .tablo td.islemler { display: flex; }
+  .tablo td.islemler .buton {
+   min-height: 36px;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+}
   .tablo td[data-baslik]::before { content: attr(data-baslik) ": "; font-weight: 700; }
   .form { padding: 20px; }
 }
+.mesaj-hata {
+  border: 1px solid var(--renk-hata, #b91c1c);
+  background: #fef2f2;
+  color: var(--renk-hata, #b91c1c);
+}
+
+.menu ul { align-items: center; }
+
+.menu-sag {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kullanici-adi { color: white; font-weight: bold; }
+
+.cikis-buton {
+  background: transparent;
+  color: white;
+  border: 1.5px solid white;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.cikis-buton:hover { background: rgba(255, 255, 255, 0.15); }
+.btn-git:disabled, .buton:disabled { opacity: 0.65; cursor: not-allowed; }
+.baskasina-ait { color: #6b7280; font-size: 0.9rem; }
